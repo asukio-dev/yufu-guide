@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yufu.fr — Codex du pourfendeur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0c12;
+    --ink-2:#12151f;
+    --ink-3:#191d2b;
+    --line:#282d40;
+    --line-soft:#1c2032;
+    --crimson:#c1293a;
+    --crimson-dim:#7a1f2b;
+    --ember:#e8703a;
+    --gold:#c9a227;
+    --gold-dim:#8a7020;
+    --wisteria:#9b8cd9;
+    --mist:#e7e9f3;
+    --mist-dim:#9297ad;
+    --mist-faint:#5c6178;
+    --shadow: 0 20px 60px -20px rgba(0,0,0,.7);
+    --radius: 3px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--mist);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    letter-spacing:.01em;
+    margin:0;
+  }
+  a{color:inherit;}
+  ::selection{background:var(--crimson-dim);color:#fff;}
+
+  /* subtle grain */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    pointer-events:none;
+    z-index:999;
+    opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode:overlay;
+  }
+
+  .kanji{
+    font-family:'Shippori Mincho', serif;
+    color:var(--crimson);
+    opacity:.9;
+  }
+
+  /* ---------- layout shell ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns: 272px 1fr;
+    max-width:1440px;
+    margin:0 auto;
+  }
+  @media (max-width: 980px){
+    .shell{grid-template-columns:1fr;}
+  }
+
+  /* ---------- sidebar ---------- */
+  .sidebar{
+    position:sticky;top:0;
+    height:100vh;
+    padding:28px 18px 28px 30px;
+    border-right:1px solid var(--line-soft);
+    overflow-y:auto;
+    z-index:60;
+  }
+  .sidebar::-webkit-scrollbar{width:5px;}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:26px;
+    text-decoration:none;
+  }
+  .brand-mark{
+    width:34px;height:34px;flex:none;
+  }
+  .brand-text .t1{
+    font-family:'Shippori Mincho',serif;
+    font-size:18px;font-weight:800;color:var(--mist);
+    letter-spacing:.03em;
+  }
+  .brand-text .t2{
+    font-size:10px;letter-spacing:.18em;color:var(--mist-faint);
+    text-transform:uppercase;
+  }
+  .nav-group-label{
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--mist-faint);
+    margin:20px 0 8px 4px;
+  }
+  .nav-group-label:first-of-type{margin-top:4px;}
+  .navlink{
+    display:flex;align-items:center;gap:10px;
+    padding:7px 8px;
+    border-radius:var(--radius);
+    text-decoration:none;
+    color:var(--mist-dim);
+    font-size:13.5px;
+    border-left:2px solid transparent;
+    transition:color .18s ease, background .18s ease, border-color .18s ease;
+  }
+  .navlink .nk{
+    font-family:'Shippori Mincho',serif;
+    color:var(--gold-dim);
+    width:18px;text-align:center;
+    font-size:13px;
+    transition:color .18s ease;
+  }
+  .navlink:hover{color:var(--mist);background:rgba(255,255,255,.03);}
+  .navlink.active{
+    color:var(--mist);
+    border-left-color:var(--crimson);
+    background:linear-gradient(90deg, rgba(193,41,58,.12), transparent);
+  }
+  .navlink.active .nk{color:var(--crimson);}
+
+  .sidebar-foot{
+    margin-top:26px;padding-top:16px;border-top:1px solid var(--line-soft);
+    font-size:11px;color:var(--mist-faint);line-height:1.7;
+  }
+
+  .menu-toggle{
+    display:none;
+    position:fixed;top:16px;right:16px;z-index:80;
+    width:44px;height:44px;border-radius:50%;
+    background:var(--ink-2);border:1px solid var(--line);
+    align-items:center;justify-content:center;
+    color:var(--mist);cursor:pointer;
+  }
+  @media (max-width:980px){
+    .menu-toggle{display:flex;}
+    .sidebar{
+      position:fixed;left:0;top:0;bottom:0;width:82vw;max-width:320px;
+      background:var(--ink);
+      transform:translateX(-105%);
+      transition:transform .32s cubic-bezier(.7,0,.2,1);
+      box-shadow:var(--shadow);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .sidebar-overlay{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+      backdrop-filter:blur(2px);z-index:55;
+    }
+    .sidebar-overlay.show{display:block;}
+  }
+
+  /* ---------- main ---------- */
+  main{min-width:0;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow:hidden;
+    padding:80px 24px 40px;
+    text-align:center;
+    border-bottom:1px solid var(--line-soft);
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 8%, rgba(193,41,58,.14), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 90%, rgba(155,140,217,.08), transparent 60%),
+      var(--ink);
+  }
+  .hero-torii{
+    position:absolute;
+    bottom:-6%;left:50%;transform:translateX(-50%);
+    width:min(1400px, 200%);
+    opacity:.05;
+    pointer-events:none;
+  }
+  .embers{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+  .ember-dot{
+    position:absolute;bottom:-10px;
+    width:3px;height:3px;border-radius:50%;
+    background:var(--ember);
+    box-shadow:0 0 6px 1px var(--ember);
+    opacity:0;
+    animation-name:rise;
+    animation-timing-function:ease-in;
+    animation-iteration-count:infinite;
+  }
+  @keyframes rise{
+    0%{opacity:0; transform:translateY(0) translateX(0);}
+    8%{opacity:.85;}
+    90%{opacity:.35;}
+    100%{opacity:0; transform:translateY(-92vh) translateX(var(--drift,20px));}
+  }
+
+  .eyebrow{
+    font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--mist-faint);margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;
+    animation:fadeUp .9s ease both;
+  }
+  .eyebrow::before,.eyebrow::after{content:"";width:26px;height:1px;background:var(--line);}
+
+  .hero h1{
+    font-size:clamp(48px, 9vw, 108px);
+    line-height:.92;
+    color:var(--mist);
+    animation:fadeUp 1s .1s ease both;
+  }
+  .hero h1 em{
+    font-style:normal;color:var(--crimson);
+    text-shadow:0 0 40px rgba(193,41,58,.35);
+  }
+  .hero-sub{
+    max-width:560px;margin:22px auto 0;
+    color:var(--mist-dim);font-size:15.5px;
+    animation:fadeUp 1s .22s ease both;
+  }
+  .hero-cta{
+    margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    animation:fadeUp 1s .32s ease both;
+  }
+  .btn{
+    padding:12px 22px;border-radius:2px;
+    font-size:13px;letter-spacing:.03em;
+    text-decoration:none;
+    border:1px solid var(--line);
+    transition:border-color .2s ease, background .2s ease, transform .2s ease;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{background:var(--crimson);border-color:var(--crimson);color:#fff;}
+  .btn-primary:hover{background:#a71f2e;transform:translateY(-1px);}
+  .btn-ghost{color:var(--mist-dim);}
+  .btn-ghost:hover{border-color:var(--mist-faint);color:var(--mist);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  /* breathing wheel */
+  .wheel-wrap{
+    margin-top:64px;
+    position:relative;
+    width:min(560px, 88vw);
+    aspect-ratio:1/1;
+    animation:fadeUp 1.1s .4s ease both;
+  }
+  .wheel-ring{
+    position:absolute;inset:0;border-radius:50%;
+    border:1px dashed var(--line);
+  }
+  .wheel-ring.r2{inset:14%;border-color:var(--line-soft);}
+  .wheel-center{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:96px;height:96px;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+  }
+  .wheel-center svg{width:44px;height:44px;filter:drop-shadow(0 0 10px rgba(193,41,58,.55));}
+  .wheel-center .wc-label{font-size:9px;letter-spacing:.2em;color:var(--mist-faint);margin-top:8px;text-transform:uppercase;}
+  .wheel-node{
+    position:absolute;left:50%;top:50%;
+    width:0;height:0;
+  }
+  .wheel-btn{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    width:60px;height:60px;border-radius:50%;
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    color:var(--mist-dim);
+    font-family:'Shippori Mincho',serif;
+    font-size:12.5px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:all .22s ease;
+  }
+  .wheel-btn:hover, .wheel-btn.active{
+    color:#fff;border-color:var(--crimson);
+    background:radial-gradient(circle at 30% 20%, #2a1218, var(--ink-2));
+    box-shadow:0 0 22px -4px rgba(193,41,58,.7);
+    transform:translate(-50%,-50%) scale(1.08);
+  }
+  .wheel-btn .medic-dot{
+    position:absolute;top:-2px;right:-2px;
+    width:9px;height:9px;border-radius:50%;
+    background:var(--wisteria);
+    border:2px solid var(--ink);
+  }
+  .wheel-card{
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%) translateY(12px);
+    width:min(340px,84vw);
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-top:2px solid var(--crimson);
+    padding:16px 18px;
+    text-align:left;
+    box-shadow:var(--shadow);
+    opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .wheel-card.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .wheel-card h4{font-size:16px;color:var(--mist);display:flex;align-items:center;gap:8px;}
+  .wheel-card p{font-size:12.5px;color:var(--mist-dim);margin:6px 0 0;}
+  .wheel-card .badge{
+    font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--wisteria);border:1px solid rgba(155,140,217,.4);
+    padding:2px 7px;border-radius:20px;
+  }
+  .wheel-hint{
+    margin-top:18px;font-size:11px;color:var(--mist-faint);
+    animation:fadeUp 1.1s .5s ease both;
+  }
+
+  @media (max-width:640px){
+    .wheel-btn{width:48px;height:48px;font-size:10.5px;}
+    .wheel-center{width:76px;height:76px;}
+    .wheel-center svg{width:34px;height:34px;}
+  }
+
+  /* ---------- sections ---------- */
+  .chapter{
+    padding:90px 44px;
+    border-bottom:1px solid var(--line-soft);
+    max-width:980px;
+  }
+  @media (max-width:640px){.chapter{padding:64px 22px;}}
+
+  .chapter-head{
+    display:flex;gap:18px;align-items:flex-start;
+    margin-bottom:34px;
+    opacity:0; transform:translateY(18px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .chapter.revealed .chapter-head{opacity:1;transform:translateY(0);}
+  .chapter-kanji{
+    font-family:'Shippori Mincho',serif;
+    font-size:44px;line-height:1;
+    color:var(--crimson);
+    flex:none;
+    text-shadow:0 0 26px rgba(193,41,58,.25);
+  }
+  .chapter-head h2{font-size:clamp(24px,3.4vw,34px);color:var(--mist);}
+  .chapter-tag{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--mist-faint);margin-top:6px;
+  }
+  .lede{
+    color:var(--mist-dim);font-size:15px;max-width:640px;
+    margin-bottom:30px;
+    opacity:0; transform:translateY(14px);
+    transition:opacity .7s .05s ease, transform .7s .05s ease;
+  }
+  .chapter.revealed .lede{opacity:1;transform:translateY(0);}
+
+  .reveal{
+    opacity:0; transform:translateY(16px);
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .chapter.revealed .reveal{opacity:1;transform:translateY(0);}
+  .reveal:nth-of-type(1){transition-delay:.06s;}
+  .reveal:nth-of-type(2){transition-delay:.12s;}
+  .reveal:nth-of-type(3){transition-delay:.18s;}
+  .reveal:nth-of-type(4){transition-delay:.24s;}
+
+  h3.sub{
+    font-size:17px;color:var(--mist);
+    margin:34px 0 12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line-soft);
+    display:flex;align-items:center;gap:8px;
+  }
+  h3.sub .dot{width:5px;height:5px;background:var(--crimson);border-radius:50%;}
+
+  p{color:var(--mist-dim);font-size:14.5px;margin:0 0 14px;}
+  strong{color:var(--mist);font-weight:700;}
+  ul,ol{color:var(--mist-dim);font-size:14.5px;padding-left:20px;margin:0 0 14px;}
+  li{margin-bottom:6px;}
+  li::marker{color:var(--crimson);}
+  code, .kbd{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;
+    background:var(--ink-3);
+    border:1px solid var(--line);
+    padding:1.5px 6px;border-radius:3px;
+    color:#f0d9a8;
+  }
+  a.inline-link{
+    color:var(--wisteria);text-decoration:none;border-bottom:1px dotted rgba(155,140,217,.5);
+    transition:color .15s ease, border-color .15s ease;
+  }
+  a.inline-link:hover{color:#c4b8f0;border-color:#c4b8f0;}
+
+  /* cards */
+  .grid{display:grid;gap:14px;margin:18px 0 22px;}
+  .grid-2{grid-template-columns:1fr 1fr;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:720px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--ink-2);
+    border:1px solid var(--line);
+    border-left:2px solid var(--line);
+    padding:18px 20px;
+    border-radius:2px;
+    transition:border-color .2s ease, transform .2s ease, background .2s ease;
+  }
+  .card:hover{transform:translateY(-2px);background:var(--ink-3);}
+  .card.gold{border-left-color:var(--gold);}
+  .card.crimson{border-left-color:var(--crimson);}
+  .card.wisteria{border-left-color:var(--wisteria);}
+  .card h4{font-size:14.5px;color:var(--mist);margin-bottom:6px;font-family:'Zen Kaku Gothic New';font-weight:700;}
+  .card p{font-size:13px;margin:0;}
+  .card .num{
+    font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:12px;
+  }
+
+  /* tables */
+  .table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    margin:18px 0 26px;
+    background:var(--ink-2);
+  }
+  table{width:100%;border-collapse:collapse;font-size:13.2px;min-width:480px;}
+  th{
+    text-align:left;
+    font-family:'Shippori Mincho',serif;
+    font-weight:700;
+    color:var(--gold);
+    background:var(--ink-3);
+    padding:11px 16px;
+    font-size:12.5px;letter-spacing:.03em;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  td{
+    padding:11px 16px;
+    border-bottom:1px solid var(--line-soft);
+    color:var(--mist-dim);
+    vertical-align:top;
+  }
+  tr:last-child td{border-bottom:none;}
+  tbody tr:hover td{background:rgba(193,41,58,.05);color:var(--mist);}
+  td code{white-space:nowrap;}
+
+  .callout{
+    border:1px solid var(--line);
+    border-left:2px solid var(--crimson);
+    background:linear-gradient(90deg, rgba(193,41,58,.06), transparent 40%);
+    padding:14px 18px;
+    font-size:13.3px;color:var(--mist-dim);
+    margin:18px 0;
+  }
+  .callout strong{color:var(--crimson);}
+  .callout.gold{border-left-color:var(--gold);background:linear-gradient(90deg, rgba(201,162,39,.07), transparent 40%);}
+  .callout.gold strong{color:var(--gold);}
+  .callout.wisteria{border-left-color:var(--wisteria);background:linear-gradient(90deg, rgba(155,140,217,.08), transparent 40%);}
+  .callout.wisteria strong{color:var(--wisteria);}
+
+  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px;}
+  .stat-chip{
+    border:1px solid var(--line);background:var(--ink-2);
+    padding:9px 14px;font-size:12.5px;color:var(--mist-dim);
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .stat-chip b{font-family:'JetBrains Mono',monospace;color:var(--mist);font-size:14px;font-weight:600;}
+
+  .divider{
+    display:flex;align-items:center;gap:14px;
+    margin:52px 0 40px;color:var(--mist-faint);
+  }
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line);}
+  .divider .mon{font-family:'Shippori Mincho',serif;font-size:14px;color:var(--gold-dim);}
+
+  /* footer */
+  footer{
+    padding:60px 44px 40px;
+    text-align:center;
+    color:var(--mist-faint);
+    font-size:12px;
+  }
+  footer .fmark{width:26px;height:26px;margin:0 auto 14px;opacity:.6;}
+  footer .fname{font-family:'Shippori Mincho',serif;color:var(--mist-dim);font-size:15px;margin-bottom:6px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay"></div>
+<button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le sommaire">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a href="#hero" class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none">
+        <path d="M20 3 L23 16 L34 12 L24 20 L34 28 L23 24 L20 37 L17 24 L6 28 L16 20 L6 12 L17 16 Z" fill="#c1293a"/>
+      </svg>
+      <span class="brand-text">
+        <span class="t1" style="display:block;">Yufu.fr</span>
+        <span class="t2">Codex du pourfendeur</span>
+      </span>
+    </a>
+
+    <div class="nav-group-label">Sommaire</div>
+    <a class="navlink" href="#battlepass"><span class="nk">巻</span>Battle pass</a>
+    <a class="navlink" href="#souffles"><span class="nk">呼</span>Souffles &amp; compétences</a>
+    <a class="navlink" href="#medical"><span class="nk">医</span>Soins &amp; ATS</a>
+    <a class="navlink" href="#artisanat"><span class="nk">鍛</span>Artisanat &amp; forgeron</a>
+    <a class="navlink" href="#boutique"><span class="nk">市</span>Boutique &amp; professions</a>
+    <a class="navlink" href="#factions"><span class="nk">隊</span>Factions &amp; métiers</a>
+    <a class="navlink" href="#peche"><span class="nk">漁</span>Pêche</a>
+    <a class="navlink" href="#recolte"><span class="nk">穫</span>Récolte &amp; caisses</a>
+    <a class="navlink" href="#chevaux"><span class="nk">馬</span>Chevaux</a>
+    <a class="navlink" href="#maisons"><span class="nk">家</span>Maisons</a>
+    <a class="navlink" href="#inventaire"><span class="nk">荷</span>Inventaire &amp; yen</a>
+    <a class="navlink" href="#limbo"><span class="nk">血</span>Down, limbo &amp; sang</a>
+    <a class="navlink" href="#groupe"><span class="nk">組</span>Groupe</a>
+    <a class="navlink" href="#niveaux"><span class="nk">位</span>Niveaux &amp; XP</a>
+    <a class="navlink" href="#quetes"><span class="nk">任</span>Quêtes &amp; tableaux</a>
+    <a class="navlink" href="#temples"><span class="nk">社</span>Temples</a>
+    <a class="navlink" href="#commandes"><span class="nk">令</span>Commandes &amp; touches</a>
+
+    <div class="sidebar-foot">
+      Guide communautaire non‑officiel<br>pour le serveur RP <strong style="color:var(--mist-dim)">yufu.fr</strong>.
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="hero">
+      <svg class="hero-torii" viewBox="0 0 800 260" fill="none">
+        <path d="M40 90 L760 90 M20 60 L780 60 M120 60 L120 260 M680 60 L680 260 M120 150 L680 150" stroke="#c1293a" stroke-width="6"/>
+      </svg>
+      <div class="embers" id="embers"></div>
+
+      <div class="eyebrow">Guide non officiel du serveur</div>
+      <h1>YUFU<em>.</em>FR</h1>
+      <p class="hero-sub">
+        Tout ce qu'un pourfendeur, un démon ou un vagabond doit savoir pour survivre à la nuit :
+        souffles, soins, factions, artisanat et commandes — réunis en un seul codex.
+      </p>
+      <div class="hero-cta">
+        <a href="#souffles" class="btn btn-primary">Découvrir les souffles</a>
+        <a href="#commandes" class="btn btn-ghost">Aller aux commandes →</a>
+      </div>
+
+      <div class="wheel-wrap" id="wheelWrap">
+        <div class="wheel-ring"></div>
+        <div class="wheel-ring r2"></div>
+        <div class="wheel-center">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 3 L23 16 L34 12 L24 20 L34 28 L23 24 L20 37 L17 24 L6 28 L16 20 L6 12 L17 16 Z" fill="#c1293a"/>
+          </svg>
+          <span class="wc-label">Souffles</span>
+        </div>
+        <div id="wheelNodes"></div>
+        <div class="wheel-card" id="wheelCard">
+          <h4 id="wcName"></h4>
+          <p id="wcDesc"></p>
+        </div>
+      </div>
+      <div class="wheel-hint">Survolez un style pour lire sa fiche · <span style="color:var(--wisteria)">●</span> voie médecin</div>
+    </section>
+
+    <!-- ================= BATTLE PASS ================= -->
+    <section class="chapter" id="battlepass">
+      <div class="chapter-head">
+        <span class="chapter-kanji">巻</span>
+        <div>
+          <h2>Battle pass</h2>
+          <div class="chapter-tag">Progression saisonnière</div>
+        </div>
+      </div>
+      <p class="lede">Une piste de quêtes et de récompenses renouvelée chaque saison, partagée par les deux camps mais alimentée par des objectifs différents.</p>
+
+      <div class="reveal">
+        <p>Ouvre le battle pass avec <span class="kbd">F1</span> → <strong>Battle pass</strong>. La saison en cours est la <strong>Saison 1</strong> (<code>bp.s1</code>).</p>
+      </div>
+      <div class="reveal stat-row">
+        <div class="stat-chip"><b>8</b>quêtes quotidiennes</div>
+        <div class="stat-chip"><b>2</b>pools de quêtes (pourfendeur / démon)</div>
+      </div>
+      <div class="reveal">
+        <p>Les quêtes quotidiennes sont tirées d'un pool propre à ta faction. Les récompenses, ainsi que la piste payante, se consultent directement dans cette interface.</p>
+        <div class="callout"><strong>Réservé au staff —</strong> l'attribution d'XP de battle pass ou une remise à zéro ne passent pas par une commande joueur.</div>
+      </div>
+    </section>
+
+    <!-- ================= SOUFFLES ================= -->
+    <section class="chapter" id="souffles">
+      <div class="chapter-head">
+        <span class="chapter-kanji">呼</span>
+        <div>
+          <h2>Styles de souffle &amp; compétences</h2>
+          <div class="chapter-tag">Identité de combat</div>
+        </div>
+      </div>
+      <p class="lede">Le souffle est ce que tu es en combat. Survole la roue en haut de page pour retrouver chaque style — ce qui suit explique comment il s'obtient et ce qu'il ne fait pas.</p>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Comment un style est posé</h3>
+        <p>Le style de souffle est stocké sur ton personnage. Il est posé automatiquement quand le métier pourfendeur t'est appliqué, ou manuellement par un <strong>officier de faction</strong> disposant de la permission <em>souffle</em> (<span class="kbd">F1</span> → Faction).</p>
+        <ul>
+          <li>Il n'existe <strong>pas de boutique joueur</strong> qui vend un style.</li>
+          <li>Aucun palier de niveau ne débloque un style dans le code actuel.</li>
+        </ul>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Souffle ≠ onglet Compétences</h3>
+        <p>Les coups de combat viennent directement du style de souffle (système <em>Yuma</em>). L'onglet <span class="kbd">F1</span> → <strong>Compétences</strong> ne couvre lui que les <em>soft skills</em> — investigation, pêche, et similaires — pas les combos de combat.</p>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Côté démon</h3>
+        <p>Les démons utilisent des styles de <strong>magie du sang</strong> à la place des souffles pourfendeur. Le staff peut forcer un style via <code>!magic</code> pour les événements — ce n'est pas la façon normale d'obtenir un kit de métier.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="callout wisteria"><strong>Voies médecin —</strong> les styles Insecte, Amour et Fleur comptent aussi comme voies médecin. Voir le chapitre <a class="inline-link" href="#medical">Soins &amp; ATS</a>.</div>
+        <div class="callout gold"><strong>Cosmétiques —</strong> les cosmétiques donate peuvent exiger que tu <em>aies déjà</em> un style de souffle ; ils n'en accordent aucun.</div>
+      </div>
+    </section>
+
+    <!-- ================= MEDICAL ================= -->
+    <section class="chapter" id="medical">
+      <div class="chapter-head">
+        <span class="chapter-kanji">医</span>
+        <div>
+          <h2>Soins &amp; ATS</h2>
+          <div class="chapter-tag">Blessures, médecins, ATS</div>
+        </div>
+      </div>
+      <p class="lede">Les blessures ralentissent et peuvent tuer si elles s'aggravent. Les médecins soignent les autres pourfendeurs — et eux-mêmes — via le menu <span class="kbd">G</span>.</p>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Ce qu'est ATS</h3>
+        <p>ATS est une façon <em>d'être</em> médecin — ce n'est pas un objet, et ce n'est pas consommé. C'est un suffixe posé sur ton <strong>nom RP</strong> : il doit se terminer exactement par <code>| ATS</code> (espace, pipe, ATS). Le staff le pose via whitelist ; tu ne peux pas te renommer toi-même.</p>
+        <p>Dans le chat, ce suffixe peut s'afficher comme une pastille verte <strong>ATS</strong>. Le vrai nom se termine toujours par <code>| ATS</code> — c'est ce que le check médecin utilise.</p>
+        <div class="callout"><strong>Durée —</strong> ATS n'est jamais accordé, dépensé ou expiré par le jeu. Il dure jusqu'à ce que le staff change le nom.</div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Qui peut soigner</h3>
+        <p>N'importe laquelle des conditions suivantes suffit — <strong>et</strong> il faut être pourfendeur :</p>
+        <ol>
+          <li>Le nom RP se termine par <code>| ATS</code></li>
+          <li>Style de souffle Insecte, Amour ou Fleur</li>
+          <li>Flag Kakushi (cleaner)</li>
+          <li>Catégorie / nom de métier Cleaner (Чистильщик)</li>
+          <li>Le métier Shinobu (slot fixe de la liste des métiers — attention, si les métiers sont réordonnés, ça peut viser le mauvais métier)</li>
+        </ol>
+        <div class="callout"><strong>Les démons ne peuvent pas</strong> être médecins via ce check, même avec <code>| ATS</code> sur le nick.</div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Blessures</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Blessure</th><th>Léger</th><th>Grave</th><th>Qui</th></tr></thead>
+            <tbody>
+              <tr><td>Rhume</td><td>Régén plus faible, dégâts périodiques</td><td>Régén et dégâts pires</td><td>Pourfendeurs</td></tr>
+              <tr><td>Grippe</td><td>Version plus forte du même</td><td>Pire</td><td>Pourfendeurs</td></tr>
+              <tr><td>Jambe</td><td>Course plus lente</td><td>Encore plus lente</td><td>Pourfendeurs</td></tr>
+              <tr><td>Poison</td><td>Dégâts périodiques</td><td>Le double</td><td>Quiconque a la blessure</td></tr>
+              <tr><td>Saignement</td><td>Saignement chronométré</td><td>Saignement plus lourd, sans fin</td><td>Quiconque a la blessure</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="stat-row">
+          <div class="stat-chip"><b>15 min</b>durée par défaut d'une blessure légère</div>
+          <div class="stat-chip"><b>10 min</b>sans soin avant passage en grave</div>
+          <div class="stat-chip"><b>15 min</b>tick monde Rhume/Grippe</div>
+          <div class="stat-chip"><b>8% / 4%</b>chance rhume / grippe par tick</div>
+          <div class="stat-chip"><b>30%</b>transmission via câlin/embrasser</div>
+        </div>
+        <p>Le tick monde Rhume/Grippe (toutes les 15 minutes) ne s'applique que s'il y a au moins un médecin vivant en ligne, et uniquement aux pourfendeurs sans immunité agrumes.</p>
+        <p>Embrasser ou faire un câlin dans le menu <span class="kbd">G</span> peut transmettre Rhume/Grippe entre pourfendeurs (30%, léger 15 min), sauf agrumes / undebuffable / dev.</p>
+        <p>Les dégâts de chute peuvent appliquer Jambe. Compétences, PNJ et échec de craft peuvent appliquer Poison ou Saignement.</p>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Soigner quelqu'un d'autre</h3>
+        <ol>
+          <li>Être médecin (voir plus haut)</li>
+          <li>Vous êtes tous les deux pourfendeurs, à 140 unités</li>
+          <li><span class="kbd">G</span> → <strong>Soigner</strong> sur la cible</li>
+          <li>Terminer le minijeu</li>
+        </ol>
+        <p>Léger : pas d'objet requis. Grave : le <strong>médecin</strong> doit avoir le kit ou le thé correspondant dans <strong>son</strong> inventaire — il est consommé en cas de succès.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Blessure grave</th><th>Consomme</th></tr></thead>
+            <tbody>
+              <tr><td>Poison</td><td>Kit toxicologique</td></tr>
+              <tr><td>Saignement</td><td>Kit hémostatique</td></tr>
+              <tr><td>Jambe</td><td>Kit orthopédique</td></tr>
+              <tr><td>Rhume ou Grippe</td><td>Thé floral <strong>ou</strong> thé d'agrumes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Auto-soin &amp; objets d'inventaire</h3>
+        <p><span class="kbd">G</span> → <strong>Auto-soin</strong> (médecin, ou SuperAdmin). Mêmes règles d'objet pour le grave ; le léger peut se faire par une courte génuflexion sans kit.</p>
+        <p>N'importe qui peut aussi <strong>utiliser des objets de l'inventaire</strong> sur soi : kits légers pour léger seulement, kits graves pour grave seulement, thé floral pour Rhume+Grippe à n'importe quel stade, thé d'agrumes pour Rhume+Grippe plus immunité.</p>
+        <div class="callout"><strong>Attention —</strong> les anciens comprimés rhume / sirop grippe n'affichent plus que le menu G ou le thé les a remplacés : ils ne soignent pas.</div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Immunité agrumes</h3>
+        <p>Bloque le Rhume/Grippe environnemental et la transmission par câlin/embrasser.</p>
+        <div class="grid grid-3">
+          <div class="card gold"><h4>Métiers permanents</h4><p class="num">Tamae · LOR8 · Kot · LOR3 (Nezuko)</p></div>
+          <div class="card"><h4>Quart d'orange</h4><p>30 minutes</p></div>
+          <div class="card"><h4>Thé d'agrumes</h4><p>2 heures</p></div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Craft des kits</h3>
+        <p>Les kits graves se craftent à la <strong>table des pourfendeurs</strong> et sont réservés aux médecins. Les thés et décoctions demandent yen et fleurs (et agrumes pour le thé d'agrumes) et ne sont <strong>pas</strong> bridés médecin. L'ancien bureau de clinique est inutilisé — utilise la table d'artisanat.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="callout"><strong>Restrictions —</strong> soigner autrui exige deux pourfendeurs ; impossible de soigner un démon via ce flux. Si le minijeu échoue, la blessure reste et les objets graves ne sont pas dépensés avant le succès.</div>
+      </div>
+    </section>
+
+    <!-- ================= ARTISANAT ================= -->
+    <section class="chapter" id="artisanat">
+      <div class="chapter-head">
+        <span class="chapter-kanji">鍛</span>
+        <div>
+          <h2>Artisanat &amp; forgeron</h2>
+          <div class="chapter-tag">Tables, forge, commandes de lames</div>
+        </div>
+      </div>
+      <p class="lede">De la table de craft à la lame finie, deux circuits distincts : l'artisanat général, et la forge qui reste l'affaire des forgerons.</p>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Tables d'artisanat</h3>
+        <p>Utilise une <strong>Table des pourfendeurs</strong> ou une <strong>Table d'alchimie</strong> dans le monde — réservées à ta faction. Le <strong>feu de camp</strong> est un usage monde séparé, pour les recettes de camp.</p>
+        <div class="callout wisteria"><strong>Rappel —</strong> les kits médicaux graves sont médecins seulement à crafter ; thés et décoctions ne le sont pas. Détails dans <a class="inline-link" href="#medical">Soins &amp; ATS</a>.</div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Forgeron</h3>
+        <div class="grid grid-3">
+          <div class="card gold"><h4>Forge</h4><p>Catégorie de métier Blacksmiths (Кузнецы)</p></div>
+          <div class="card"><h4>Passer commande</h4><p>Pourfendeurs qui ne sont pas eux-mêmes forgerons</p></div>
+          <div class="card crimson"><h4>Chefs</h4><p>Métier chef des forgerons, ou rang de forgeron ≥ 4</p></div>
+        </div>
+        <p>Ouvre l'UI forgeron depuis le PNJ, <code>yufu_blacksmith_menu</code>, ou le menu G quand disponible. Les commandes passent par un minijeu de forge ; les lames finies portent les statistiques du forgeron qui les a réalisées.</p>
+      </div>
+    </section>
+
+    <!-- ================= BOUTIQUE ================= -->
+    <section class="chapter" id="boutique">
+      <div class="chapter-head">
+        <span class="chapter-kanji">市</span>
+        <div>
+          <h2>Boutique don &amp; professions</h2>
+          <div class="chapter-tag">Privilèges, devises, métiers chronométrés</div>
+        </div>
+      </div>
+      <p class="lede">La boutique du serveur et les métiers qu'elle peut poser fonctionnent avec leurs propres règles d'assiduité.</p>
+
+      <div class="reveal">
+        <p>Ouvre-la avec <span class="kbd">F6</span>, <code>!donate</code>, ou <code>!gacha</code> — privilèges, bannières, cosmétiques. Les <strong>yen</strong> sont séparés des <strong>YC / gems</strong>.</p>
+        <div class="callout"><strong>Slots verrouillés faction —</strong> certains ne sont accessibles qu'à un camp donné.</div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Duty hebdomadaire</h3>
+        <p>Les objets profession peuvent poser un métier chronométré (attribution staff via whitelist). Tant que tu <strong>possèdes</strong> un objet profession suivi, le duty hebdomadaire s'applique.</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b>10 h</b>en ligne propres par semaine</div>
+          <div class="stat-chip"><b>3</b>avertissements retirent le métier</div>
+          <div class="stat-chip"><b>2</b>bonnes semaines effacent un avertissement</div>
+        </div>
+        <p>Seuls les métiers de la table duty sont suivis.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="callout gold"><strong>Buffs de famille —</strong> les bonus de combat de famille viennent de la possession d'une famille donate, pas de la commande chat <code>/family</code> (allowlist staff).</div>
+      </div>
+    </section>
+
+    <!-- ================= FACTIONS ================= -->
+    <section class="chapter" id="factions">
+      <div class="chapter-head">
+        <span class="chapter-kanji">隊</span>
+        <div>
+          <h2>Factions &amp; métiers</h2>
+          <div class="chapter-tag">Pourfendeur · Démon · Vagabond</div>
+        </div>
+      </div>
+      <p class="lede">Trois camps, un principe commun : ton identité RP passe entièrement par le staff.</p>
+
+      <div class="reveal grid grid-3">
+        <div class="card gold"><h4>Pourfendeur</h4><p>Combat les démons, accède aux souffles et aux structures de faction.</p></div>
+        <div class="card wisteria"><h4>Démon</h4><p>Utilise la magie du sang, chasse et absorbe.</p></div>
+        <div class="card"><h4>Vagabond</h4><p>Métier par défaut (dictionnaire : <em>Vagabond</em>), sans camp.</p></div>
+      </div>
+
+      <div class="reveal">
+        <p>Les métiers sont des métiers DarkRP classiques, mais <strong>tu ne peux pas changer de métier ni de nom RP toi-même</strong>. Le staff utilise le menu whitelist ; la rétrogradation est verrouillée de la même façon.</p>
+        <h3 class="sub"><span class="dot"></span>Obtenir un métier</h3>
+        <p>Demande au staff (whitelist). Il pose ton nom et ton métier — les limites de slot et les restrictions de métier peuvent encore refuser un changement, même pour le staff.</p>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Chat &amp; outils de faction</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Commande</th><th>Effet</th><th>Portée</th></tr></thead>
+            <tbody>
+              <tr><td><code>/f</code> ou <code>/comms</code></td><td>IC vers ton camp</td><td>Pourfendeurs / démons / vagabonds entendent chacun le leur</td></tr>
+              <tr><td><code>/fb</code></td><td>OOC sur le même canal</td><td>Faction</td></tr>
+              <tr><td><code>/rpm</code></td><td>Corbeau (pourfendeurs) ou télépathie (démons)</td><td>Même faction seulement</td></tr>
+              <tr><td><code>/find</code></td><td>Marque un joueur allié</td><td>Hashira/leader ou Lune supérieure/inférieure · cooldown 10 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Officiers de faction</h3>
+        <p>Via <span class="kbd">F1</span> → <strong>Faction</strong>, un officier peut inviter des vagabonds, promouvoir des personnes <strong>en dessous</strong> de lui, poser un souffle pourfendeur, ou expulser. Il ne peut en revanche pas assigner le rang Leader depuis cette liste.</p>
+      </div>
+
+      <div class="reveal">
+        <div class="callout"><strong>ATS —</strong> si tu es censé être médecin Kakushi via tag de nom, c'est le staff qui ajoute <code>| ATS</code> à la fin de ton nom RP. Voir <a class="inline-link" href="#medical">Soins &amp; ATS</a>.</div>
+      </div>
+    </section>
+
+    <!-- ================= PECHE ================= -->
+    <section class="chapter" id="peche">
+      <div class="chapter-head">
+        <span class="chapter-kanji">漁</span>
+        <div>
+          <h2>Pêche</h2>
+          <div class="chapter-tag">Eau douce &amp; eau salée</div>
+        </div>
+      </div>
+      <p class="lede">Une activité calme entre deux combats, avec sa propre économie.</p>
+      <div class="reveal">
+        <p>Utilise une <strong>canne à pêche</strong> (<code>wf_rod</code>) près de l'eau, à environ 512 unités. Si tu es dans l'AABB sel mappée, tu pêches en eau salée ; sinon, en eau douce.</p>
+        <p>Le journal des prises et la boutique associée se trouvent dans l'UI pêche. Les noms d'espèces peuvent rester des chaînes en russe.</p>
+      </div>
+    </section>
+
+    <!-- ================= RECOLTE ================= -->
+    <section class="chapter" id="recolte">
+      <div class="chapter-head">
+        <span class="chapter-kanji">穫</span>
+        <div>
+          <h2>Récolte &amp; caisses</h2>
+          <div class="chapter-tag">Ressources du monde</div>
+        </div>
+      </div>
+      <p class="lede">Caisses, jardin et ressources naturelles se récoltent directement sur la carte.</p>
+
+      <div class="reveal grid grid-2">
+        <div class="card gold">
+          <h4>Caisses</h4>
+          <p>Tiens-toi à 140 unités, maintiens 3 secondes — il faut la clé que la caisse exige.</p>
+        </div>
+        <div class="card">
+          <h4>Jardin</h4>
+          <p>Objets pot vide / terre ; plante et récolte via <span class="kbd">G</span> sur <code>world_garden_pot</code>.</p>
+        </div>
+      </div>
+      <div class="reveal">
+        <p>Buissons, minerais, arbres, oranges et nids du monde se récoltent sur place, sans commande chat supplémentaire. Le staff dispose de <code>yufu_crates_respawn</code> (SuperAdmin).</p>
+      </div>
+    </section>
+
+    <!-- ================= CHEVAUX ================= -->
+    <section class="chapter" id="chevaux">
+      <div class="chapter-head">
+        <span class="chapter-kanji">馬</span>
+        <div>
+          <h2>Chevaux</h2>
+          <div class="chapter-tag">Monture &amp; attelage</div>
+        </div>
+      </div>
+      <p class="lede">Des montures spawnées par la carte, sans commande dédiée.</p>
+      <div class="reveal">
+        <p><span class="kbd">E</span> sur un cheval pour monter, <span class="kbd">E</span> à nouveau une fois monté pour descendre.</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b>100</b>stamina max</div>
+          <div class="stat-chip"><b>25</b>drain</div>
+          <div class="stat-chip"><b>15</b>régén</div>
+          <div class="stat-chip"><b>30 s</b>cooldown poussée (<span class="kbd">KEY_1</span> en selle)</div>
+        </div>
+        <p>Attache-toi à un <strong>chariot</strong> quand l'attache existe pour cette paire cheval/chariot. Les chevaux sont spawnés par la map — il n'existe pas de commande <code>/horse</code>.</p>
+      </div>
+    </section>
+
+    <!-- ================= MAISONS ================= -->
+    <section class="chapter" id="maisons">
+      <div class="chapter-head">
+        <span class="chapter-kanji">家</span>
+        <div>
+          <h2>Maisons</h2>
+          <div class="chapter-tag">Achat, location, stockage</div>
+        </div>
+      </div>
+      <p class="lede">Tout passe par le PNJ dédié — il n'y a pas de raccourci chat.</p>
+      <div class="reveal">
+        <p>Parle à un <strong>PNJ vendeur de maisons</strong> (touche d'usage) pour ouvrir le menu achat/location ghomes. Aucune commande chat joueur pour acheter n'a été trouvée.</p>
+        <p>Les maisons peuvent avoir un stockage maid et du courrier. L'UI ghomes n'est <strong>pas</strong> traduite dans le pack de langue Yufu — elle peut rester en russe.</p>
+        <div class="callout"><strong>Litiges —</strong> le staff disposant des groupes staff maid peut inspecter le stockage en cas de litige.</div>
+      </div>
+    </section>
+
+    <!-- ================= INVENTAIRE ================= -->
+    <section class="chapter" id="inventaire">
+      <div class="chapter-head">
+        <span class="chapter-kanji">荷</span>
+        <div>
+          <h2>Inventaire &amp; yen</h2>
+          <div class="chapter-tag">Deux portefeuilles distincts</div>
+        </div>
+      </div>
+      <p class="lede">Ton sac et ton argent, dans un onglet unique — mais deux économies séparées.</p>
+      <div class="reveal">
+        <p>Ouvre <span class="kbd">F1</span> → le premier onglet (Principal) pour utiliser ou jeter des objets. Les objets ramassables au sol se mettent en surbrillance à proximité.</p>
+      </div>
+      <div class="reveal grid grid-2">
+        <div class="card gold"><h4>Yen</h4><p>L'argent DarkRP, affiché sur ton profil.</p></div>
+        <div class="card wisteria"><h4>YC (pifs) &amp; gems</h4><p>Devises donate (boutique F6) — ce n'est pas le même portefeuille.</p></div>
+      </div>
+      <div class="reveal">
+        <p>Une console <strong>enchères</strong> <code>yufu_auction</code> existe si ce menu est activé sur la map en cours.</p>
+      </div>
+    </section>
+
+    <!-- ================= LIMBO ================= -->
+    <section class="chapter" id="limbo">
+      <div class="chapter-head">
+        <span class="chapter-kanji">血</span>
+        <div>
+          <h2>État down, limbo &amp; sang</h2>
+          <div class="chapter-tag">Ce qui se passe après la mort</div>
+        </div>
+      </div>
+      <p class="lede">Mourir n'est pas toujours définitif — mais la fenêtre de sauvetage est courte, et le sang a ses propres règles.</p>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Limbo</h3>
+        <p>À la mort, si tu as une faction (pas vagabond-null) et que tu n'es pas en DM ni un bot, tu entres dans une fenêtre down de <strong>60 secondes</strong>.</p>
+        <div class="grid grid-2">
+          <div class="card gold">
+            <h4>Sauvetage</h4>
+            <p>Quelqu'un de la même faction sur ton cadavre. Les Kakushi relèvent à fond (1.0) ; les autres pourfendeurs à 0.2 de la fraction de revive habituelle.</p>
+          </div>
+          <div class="card wisteria">
+            <h4>Absorption démon (achever)</h4>
+            <p>Démon vs victime pourfendeur, bloqué dans la citadelle. L'absorption démon-sur-démon existe à part. Boost de qualité d'absorption 15, fraction de PV 0.25.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Sang (démons)</h3>
+        <p>Maintiens <span class="kbd">E</span> près d'un cadavre (distance d'usage 192). Temps de boisson : 4 secondes.</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b>3</b>gorgées max par cadavre</div>
+          <div class="stat-chip"><b>1</b>gorgée si elite</div>
+          <div class="stat-chip">Qualité = compteur sur toi</div>
+        </div>
+        <div class="callout"><strong>Citadelle —</strong> boire du sang y est interdit (AABB Citadelle).</div>
+        <p>Le HUD sang est côté démon. Le staff peut appliquer ou retirer des types de sang via <code>!magic</code> pour les événements.</p>
+      </div>
+    </section>
+
+    <!-- ================= GROUPE ================= -->
+    <section class="chapter" id="groupe">
+      <div class="chapter-head">
+        <span class="chapter-kanji">組</span>
+        <div>
+          <h2>Groupe</h2>
+          <div class="chapter-tag">Jusqu'à 6 pourfendeurs ou démons</div>
+        </div>
+      </div>
+      <p class="lede">Tout passe par le menu d'interaction — il n'existe pas de commande chat dédiée.</p>
+      <div class="reveal">
+        <p>Maintiens <span class="kbd">G</span> pour ouvrir le menu d'interaction : créer, inviter, quitter, expulser, transférer le leadership, ou activer/désactiver le friendly-fire.</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b>6</b>membres max</div>
+          <div class="stat-chip">Friendly fire <b>ON</b> par défaut — seul le owner le change</div>
+        </div>
+        <p>L'UI d'invitation est un panneau séparé et traduit ; certains libellés du menu G peuvent rester en russe sur les clients français.</p>
+        <div class="callout"><strong>Pas de <code>/party</code> —</strong> tout passe par le menu G. <code>yufu_party_wipe</code> est une commande staff admin-only.</div>
+      </div>
+    </section>
+
+    <!-- ================= NIVEAUX ================= -->
+    <section class="chapter" id="niveaux">
+      <div class="chapter-head">
+        <span class="chapter-kanji">位</span>
+        <div>
+          <h2>Niveaux &amp; XP</h2>
+          <div class="chapter-tag">Trois stocks séparés</div>
+        </div>
+      </div>
+      <p class="lede">Pourfendeur, démon, vagabond : chaque camp garde sa propre progression.</p>
+
+      <div class="reveal">
+        <p>Pourfendeurs et démons gardent des stocks de niveau et d'XP <strong>séparés</strong>. Les vagabonds utilisent une troisième paire. Changer de faction ne fusionne pas ces stocks.</p>
+      </div>
+      <div class="reveal">
+        <div class="callout gold"><strong>Formule —</strong> XP jusqu'au niveau suivant : <code>ceil(100 + (level × 750)^1.1)</code></div>
+        <p>Au level-up, tu gagnes <strong>2 points de compétence</strong> et l'XP revient à 0. Une particule se joue (différente pour les démons). L'XP gagnée apparaît en message flottant sur ton HUD.</p>
+        <p>Dépense tes points dans le menu <strong>compétences</strong> (console <code>skills</code> ou onglet Compétences de <span class="kbd">F1</span>) — les coûts exacts sont propres à chaque arbre dans cette UI.</p>
+        <div class="callout"><strong>Pas de commande joueur —</strong> <code>!givexp</code> est réservé au staff.</div>
+      </div>
+    </section>
+
+    <!-- ================= QUETES ================= -->
+    <section class="chapter" id="quetes">
+      <div class="chapter-head">
+        <span class="chapter-kanji">任</span>
+        <div>
+          <h2>Quêtes &amp; tableaux d'annonces</h2>
+          <div class="chapter-tag">Deux circuits distincts</div>
+        </div>
+      </div>
+      <p class="lede">Les quêtes du menu et les postes de tableau ne se pilotent pas de la même manière.</p>
+      <div class="reveal grid grid-2">
+        <div class="card"><h4><code>!quests</code></h4><p>Ouvre le menu quêtes général.</p></div>
+        <div class="card gold"><h4>Tableaux d'annonces</h4><p>Dans le monde, <code>bulletin_open</code> à l'usage : accepter ou abandonner depuis l'UI.</p></div>
+      </div>
+      <div class="reveal">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Commande</th><th>Effet</th></tr></thead>
+            <tbody>
+              <tr><td><code>!bquest</code></td><td>Ta quête de tableau pourfendeur active</td></tr>
+              <tr><td><code>!dbquest</code></td><td>Ta quête de tableau démon active</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Officiers et chefs assignent les postes du tableau. Tu peux abandonner directement depuis l'UI du tableau.</p>
+      </div>
+    </section>
+
+    <!-- ================= TEMPLES ================= -->
+    <section class="chapter" id="temples">
+      <div class="chapter-head">
+        <span class="chapter-kanji">社</span>
+        <div>
+          <h2>Temples</h2>
+          <div class="chapter-tag">Capture &amp; buffs de territoire</div>
+        </div>
+      </div>
+      <p class="lede">Prier à un temple ennemi ne se contente pas de le neutraliser : ça le prend.</p>
+      <div class="reveal">
+        <p>Utilise un temple pour <strong>prier</strong> : maintiens l'action 8 secondes, à 140 unités de distance. Si l'autre faction le possède, ta prière le <strong>capture</strong> et retire les buffs des anciens propriétaires.</p>
+        <div class="stat-row">
+          <div class="stat-chip"><b>+150</b>PV max</div>
+          <div class="stat-chip"><b>+10</b>régén mana</div>
+          <div class="stat-chip"><b>+8</b>régén PV</div>
+          <div class="stat-chip"><b>+80</b>vitesse</div>
+          <div class="stat-chip"><b>+0.1</b>dégâts</div>
+        </div>
+        <p>Ces valeurs dépendent de la configuration en place. Le staff peut aussi appliquer ou retirer des buffs de temple via <code>!magic</code>.</p>
+      </div>
+    </section>
+
+    <!-- ================= COMMANDES ================= -->
+    <section class="chapter" id="commandes" style="max-width:1080px;">
+      <div class="chapter-head">
+        <span class="chapter-kanji">令</span>
+        <div>
+          <h2>Commandes &amp; touches</h2>
+          <div class="chapter-tag">Réservé aux joueurs — le staff en a d'autres</div>
+        </div>
+      </div>
+      <p class="lede">Toutes les commandes de chat et touches disponibles côté joueur.</p>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Commandes de chat</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Commande</th><th>Description</th><th>Coût / cooldown / exigence</th></tr></thead>
+            <tbody>
+              <tr><td><code>/me &lt;action&gt;</code></td><td>Emote locale, <code>: "réplique"</code> optionnel</td><td>Mute RP bloque ; portée 375</td></tr>
+              <tr><td><code>/todo &lt;action&gt;</code></td><td>Action TODO locale</td><td>Mute RP ; 375</td></tr>
+              <tr><td><code>/do &lt;texte&gt;</code></td><td>Ligne d'environnement locale</td><td>Mute RP ; 375</td></tr>
+              <tr><td><code>/it &lt;texte&gt;</code></td><td>Ligne IT locale</td><td>Mute RP ; 375</td></tr>
+              <tr><td><code>/try &lt;texte&gt;</code></td><td>Réussi/échoué local</td><td>Mute RP ; 375</td></tr>
+              <tr><td><code>/yell</code> · <code>/y</code></td><td>Cri</td><td>Mute RP ; 925</td></tr>
+              <tr><td><code>/whisper</code> · <code>/w</code></td><td>Chuchotement</td><td>Mute RP ; 124</td></tr>
+              <tr><td><code>/looc</code> · <code>/b</code> · <code>/</code></td><td>OOC local</td><td>Mute NRP ; 375</td></tr>
+              <tr><td><code>//</code> · <code>/ooc</code></td><td>OOC global</td><td>Mute NRP</td></tr>
+              <tr><td><code>/grp</code> · <code>/advert</code></td><td>Annonce RP globale</td><td>Mute RP</td></tr>
+              <tr><td><code>/pm</code> · <code>/sms</code></td><td>Message privé</td><td>Mute NRP</td></tr>
+              <tr><td><code>/r</code></td><td>Répondre au dernier PM</td><td>Mute NRP ; PM précédent requis</td></tr>
+              <tr><td><code>/rpm</code></td><td>PM secret de faction (corbeau / télépathie)</td><td>Même faction ; pas soi-même</td></tr>
+              <tr><td><code>/f</code> · <code>!f</code> · <code>/comms</code></td><td>IC de faction</td><td>Mute RP</td></tr>
+              <tr><td><code>/fb</code> · <code>!fb</code></td><td>NRP de faction</td><td>Mute NRP</td></tr>
+              <tr><td><code>/roll</code> · <code>!roll</code> · <code>/rroll</code> · <code>/dice</code></td><td>d100 à proximité</td><td>450</td></tr>
+              <tr><td><code>/1roll</code></td><td>Un d6</td><td>512</td></tr>
+              <tr><td><code>/2roll</code></td><td>Deux d6 + somme</td><td>512</td></tr>
+              <tr><td><code>/help</code> · <code>/commands</code></td><td>Affiche l'aide chat</td><td>—</td></tr>
+              <tr><td><code>/stucking</code> · <code>!stucking</code></td><td>Nudge unstuck</td><td>120 s ; s'annule si déplacement trop rapide</td></tr>
+              <tr><td><code>/anims</code></td><td>Menu d'animations</td><td>—</td></tr>
+              <tr><td><code>/t &lt;texte&gt;</code></td><td>Force-traduire le sortant</td><td>Traduction client activée</td></tr>
+              <tr><td><code>/report</code> · <code>!report</code></td><td>Ouvrir un report</td><td>Max 1 ouvert ; F10 aussi</td></tr>
+              <tr><td><code>/rewards</code> · <code>/referrals</code></td><td>Récompenses / parrainages</td><td>—</td></tr>
+              <tr><td><code>!quests</code></td><td>Menu quêtes</td><td>—</td></tr>
+              <tr><td><code>!bquest</code></td><td>Quête de tableau pourfendeur</td><td>Tableau pourfendeur</td></tr>
+              <tr><td><code>!dbquest</code></td><td>Quête de tableau démon</td><td>Tableau démon</td></tr>
+              <tr><td><code>!donate</code> · <code>!gacha</code></td><td>Dons / bannières</td><td>F6 aussi</td></tr>
+              <tr><td><code>/daki</code></td><td>Tirer Daki vers toi</td><td>Métier Gyutaro seulement ; 30 s</td></tr>
+              <tr><td><code>/find &lt;nom&gt;</code></td><td>Marquer une cible de même faction</td><td>Hashira/leader ou Lune sup./inf. ; 10 s</td></tr>
+              <tr><td><code>/eyes</code></td><td>Pulse de peur</td><td>Métier Kokushibo seulement ; 60 s ; ennemis à 800</td></tr>
+              <tr><td><code>/htp</code></td><td>Téléport clone Hantengu</td><td>Métier Hantengu seulement ; 15 min</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <h3 class="sub"><span class="dot"></span>Touches</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Touche</th><th>Ouvre</th></tr></thead>
+            <tbody>
+              <tr><td><span class="kbd">F1</span></td><td>Menu principal (inventaire, faction, réglages, battle pass, …)</td></tr>
+              <tr><td><span class="kbd">F2</span></td><td>Bascule troisième personne (debounce 1 s)</td></tr>
+              <tr><td><span class="kbd">F6</span></td><td>Boutique don</td></tr>
+              <tr><td><span class="kbd">F10</span></td><td>Nouveau report</td></tr>
+              <tr><td><span class="kbd">TAB</span></td><td>Tableau des scores</td></tr>
+              <tr><td><span class="kbd">P</span></td><td>Bascule PvP (debounce 3 s)</td></tr>
+              <tr><td><span class="kbd">G</span></td><td>Menu d'interaction (Soigner, groupe, prendre dans les bras, …)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>La console <code>skills</code> ouvre le menu compétences. <code>sit</code> / <code>ground_sit</code> pour s'asseoir sur une surface ou au sol (cooldown ~1 s). Le groupe se gère dans le menu <span class="kbd">G</span> (max 6 membres), pas par commande chat.</p>
+      </div>
+    </section>
+
+    <footer>
+      <svg class="fmark" viewBox="0 0 40 40" fill="none">
+        <path d="M20 3 L23 16 L34 12 L24 20 L34 28 L23 24 L20 37 L17 24 L6 28 L16 20 L6 12 L17 16 Z" fill="#c1293a"/>
+      </svg>
+      <div class="fname">Yufu.fr</div>
+      Codex communautaire — non affilié à Kimetsu no Yaiba.<br>
+      Les valeurs exactes peuvent évoluer avec les mises à jour du serveur.
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // ---- mobile sidebar ----
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const menuToggle = document.getElementById('menuToggle');
+  function closeMenu(){sidebar.classList.remove('open');overlay.classList.remove('show');}
+  menuToggle.addEventListener('click', ()=>{
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  });
+  overlay.addEventListener('click', closeMenu);
+  document.querySelectorAll('.navlink').forEach(l=>l.addEventListener('click', closeMenu));
+
+  // ---- active nav highlight ----
+  const navlinks = Array.from(document.querySelectorAll('.navlink'));
+  const sections = navlinks.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+  const navObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      const id = '#' + entry.target.id;
+      const link = navlinks.find(l=>l.getAttribute('href')===id);
+      if(!link) return;
+      if(entry.isIntersecting){
+        navlinks.forEach(l=>l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-40% 0px -50% 0px', threshold:0});
+  sections.forEach(s=>navObserver.observe(s));
+
+  // ---- reveal on scroll ----
+  const chapters = document.querySelectorAll('.chapter');
+  const revealObserver = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('revealed'); revealObserver.unobserve(e.target); }
+    });
+  }, {threshold:0.12});
+  chapters.forEach(c=>revealObserver.observe(c));
+
+  // ---- embers ----
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduceMotion){
+    const emberField = document.getElementById('embers');
+    const N = 26;
+    for(let i=0;i<N;i++){
+      const d = document.createElement('div');
+      d.className = 'ember-dot';
+      const left = Math.random()*100;
+      const dur = 6 + Math.random()*7;
+      const delay = Math.random()*10;
+      const drift = (Math.random()*80-40)+'px';
+      d.style.left = left+'%';
+      d.style.setProperty('--drift', drift);
+      d.style.animationDuration = dur+'s';
+      d.style.animationDelay = delay+'s';
+      emberField.appendChild(d);
+    }
+  }
+
+  // ---- breathing style wheel ----
+  const styles = [
+    {name:'Eau', kanji:'水', desc:'Fluide et sans forme fixe : elle épouse chaque adversaire pour mieux le contourner.', medic:false},
+    {name:'Flamme', kanji:'炎', desc:"Ardente et déterminée : elle frappe sans relâche jusqu'à l'épuisement de l'ennemi.", medic:false},
+    {name:'Pierre', kanji:'岩', desc:'Lourde et inébranlable : elle absorbe les coups les plus durs sans plier.', medic:false},
+    {name:'Tonnerre', kanji:'雷', desc:"Fulgurante : elle ne laisse pas le temps à l'adversaire de réagir.", medic:false},
+    {name:'Vent', kanji:'風', desc:"Imprévisible : elle tourbillonne et déborde l'ennemi de tous côtés.", medic:false},
+    {name:'Amour', kanji:'恋', desc:"Souple et enveloppante : elle capture l'adversaire tout en veillant sur les siens.", medic:true},
+    {name:'Insecte', kanji:'蟲', desc:'Rapide et précise : elle vise les points vitaux avec une piqûre chirurgicale.', medic:true},
+    {name:'Serpent', kanji:'蛇', desc:"Sinueuse et hypnotique : elle ondule pour surprendre et s'enrouler autour de la garde.", medic:false},
+    {name:'Son', kanji:'音', desc:"Percussive et éclatante : elle frappe au rythme d'un tambour de guerre.", medic:false},
+    {name:'Urokodaki', kanji:'鱗', desc:'Le souffle originel, transmis en secret avant même les Piliers.', medic:false},
+  ];
+  const wheelNodes = document.getElementById('wheelNodes');
+  const wheelCard = document.getElementById('wheelCard');
+  const wcName = document.getElementById('wcName');
+  const wcDesc = document.getElementById('wcDesc');
+  const wheelWrap = document.getElementById('wheelWrap');
+  const R = 42; // % radius
+  let activeBtn = null;
+
+  styles.forEach((s, i)=>{
+    const angle = (i / styles.length) * Math.PI * 2 - Math.PI/2;
+    const x = 50 + R * Math.cos(angle);
+    const y = 50 + R * Math.sin(angle);
+    const btn = document.createElement('button');
+    btn.className = 'wheel-btn';
+    btn.style.left = x + '%';
+    btn.style.top = y + '%';
+    btn.setAttribute('aria-label', s.name);
+    btn.innerHTML = s.kanji + (s.medic ? '<span class="medic-dot" title="Voie médecin"></span>' : '');
+
+    function activate(){
+      if(activeBtn) activeBtn.classList.remove('active');
+      btn.classList.add('active');
+      activeBtn = btn;
+      wcName.innerHTML = s.name + (s.medic ? ' <span class="badge">Voie médecin</span>' : '');
+      wcDesc.textContent = s.desc;
+      wheelCard.classList.add('show');
+    }
+    btn.addEventListener('mouseenter', activate);
+    btn.addEventListener('focus', activate);
+    btn.addEventListener('click', activate);
+    wheelNodes.appendChild(btn);
+  });
+  wheelWrap.addEventListener('mouseleave', ()=>{
+    wheelCard.classList.remove('show');
+    if(activeBtn) activeBtn.classList.remove('active');
+    activeBtn = null;
+  });
+</script>
+</body>
+</html>
